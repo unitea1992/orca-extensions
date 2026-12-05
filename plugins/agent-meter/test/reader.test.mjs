@@ -729,3 +729,30 @@ test('dsh: a listed agent gets the newest session of its directory, an unlisted 
     rmSync(home, { recursive: true, force: true })
   }
 })
+
+test('dsh: skips a zstd file whose decompressed size exceeds the output limit', { skip: !hasZstd }, async () => {
+  const home = mkdtempSync(join(tmpdir(), 'agent-meter-home-'))
+  try {
+    const validAt = T0 + 30_000
+    const oversizedAt = T0 + 60_000
+    placeDsh(home, '-work-gamma', 'valid-session', '/work/gamma', validAt)
+
+    const oversizedTarget = join(home, '.dsh/sessions/-work-gamma/oversized-session/session.v4.jsonl.zstd')
+    mkdirSync(dirname(oversizedTarget), { recursive: true })
+    const compressed = zlib.zstdCompressSync(Buffer.alloc(32 * 1024 * 1024 + 1024))
+    assert.ok(compressed.length < 32 * 1024 * 1024)
+    writeFileSync(oversizedTarget, compressed)
+    utimesSync(oversizedTarget, oversizedAt / 1000, oversizedAt / 1000)
+
+    const now = T0 + 2 * 60_000
+    const listed = [{ id: 'tab-1:leaf-1', type: 'dsh-tui', cwd: '/work/gamma', state: 'working', updatedAt: 1 }]
+    const result = await collect({ period: '15m', agents: listed }, { home, env: {}, now })
+
+    assert.equal(result.ok, true)
+    assert.equal(result.sources.dsh.error, undefined)
+    assert.equal(result.sources.dsh.files, 1)
+    assert.equal(result.agents.find((row) => row.id === 'tab-1:leaf-1').sessionAt, validAt)
+  } finally {
+    rmSync(home, { recursive: true, force: true })
+  }
+})
