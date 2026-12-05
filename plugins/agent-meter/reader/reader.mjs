@@ -1173,7 +1173,9 @@ function collectDsh(run) {
     if (item.size > DSH_MAX_BYTES) continue
     let result
     try {
-      result = parseDsh(zlib.zstdDecompressSync(fs.readFileSync(item.file)).toString('utf8'))
+      result = parseDsh(
+        zlib.zstdDecompressSync(fs.readFileSync(item.file), { maxOutputLength: DSH_MAX_BYTES }).toString('utf8')
+      )
       stats.files += 1
     } catch {
       continue
