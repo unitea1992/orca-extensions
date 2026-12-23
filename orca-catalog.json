@@ -108,6 +108,27 @@
       ],
       "releases": [
         {
+          "version": "0.1.5",
+          "commit": "1c17a2d32cc743150b83474b3482946100ee6019",
+          "contentHash": "232f9db02e1acac88ccb72cd5bc9e4abaa76aa47631b7c2e1142f788dd2d587b",
+          "execution": "trusted-worker",
+          "minimumOrca": "1.4.248",
+          "name": "Agent Meter",
+          "contributes": [
+            {
+              "kind": "panels",
+              "name": "パフォーマンス"
+            }
+          ],
+          "capabilities": [
+            "settings:own"
+          ],
+          "license": "MIT",
+          "repository": "https://github.com/unitea1992/orca-extensions",
+          "updatedAt": "2026-12-24",
+          "changelog": "DSH セッションログの zstd 展開時の出力サイズを DSH_MAX_BYTES（32 MiB）に制限し、メモリ上での過剰な展開を防いだ。"
+        },
+        {
           "version": "0.1.4",
           "commit": "b1404e6dca83f82c360c11594c7b572d2d32079d",
           "contentHash": "59c0ab6ee41622a46ee468fd3637ce43ea2842ad997e42318793d205418f50fa",
